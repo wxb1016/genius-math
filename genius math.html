@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz Genius Matematik Tahun 6 — Kautsar vs Raihan vs Mia</title>
+<style>
+  :root{
+    --bg1:#0b1026; --bg2:#1a2a5e; --accent:#ffd166; --accent2:#06d6a0;
+    --kautsar:#ff6b6b; --raihan:#4dabf7; --mia:#f783ac;
+    --glass:rgba(255,255,255,.08); --glass2:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh; color:#fff; overflow-x:hidden;
+    background:radial-gradient(circle at 20% 10%, #243b7a 0%, var(--bg1) 45%, #050814 100%);
+  }
+  /* ===== Latar belakang 3D animasi ===== */
+  .bg3d{position:fixed; inset:0; z-index:0; perspective:900px; overflow:hidden;}
+  .orb{
+    position:absolute; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,209,102,.25) 40%, transparent 70%);
+    filter:blur(1px); animation:float 14s ease-in-out infinite;
+    box-shadow:0 0 40px rgba(255,209,102,.35);
+  }
+  .orb:nth-child(1){width:180px;height:180px;left:5%;top:12%;animation-delay:0s}
+  .orb:nth-child(2){width:120px;height:120px;right:8%;top:20%;animation-delay:-3s;box-shadow:0 0 40px rgba(6,214,160,.4)}
+  .orb:nth-child(3){width:220px;height:220px;left:70%;top:60%;animation-delay:-6s;box-shadow:0 0 50px rgba(247,131,172,.35)}
+  .orb:nth-child(4){width:90px;height:90px;left:25%;top:70%;animation-delay:-9s;box-shadow:0 0 35px rgba(77,171,247,.45)}
+  @keyframes float{
+    0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+    50%{transform:translate3d(30px,-40px,80px) rotate(25deg) scale(1.12)}
+  }
+  .grid3d{
+    position:absolute; left:-50%; right:-50%; bottom:-30%; height:70%;
+    background-image:linear-gradient(rgba(77,171,247,.18) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(77,171,247,.18) 1px, transparent 1px);
+    background-size:60px 60px;
+    transform:perspective(500px) rotateX(68deg);
+    animation:gridMove 12s linear infinite;
+    mask-image:linear-gradient(to top, rgba(0,0,0,.8), transparent);
+  }
+  @keyframes gridMove{from{background-position:0 0}to{background-position:0 120px}}
+
+  .wrap{position:relative; z-index:2; max-width:1050px; margin:0 auto; padding:18px 14px 60px;}
+
+  /* ===== Header ===== */
+  header{text-align:center; margin-bottom:14px}
+  h1{
+    font-size:clamp(1.2rem,3.4vw,2rem); letter-spacing:.5px;
+    background:linear-gradient(90deg,#ffd166,#06d6a0,#4dabf7,#f783ac);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 24px rgba(255,209,102,.25);
+    animation:shimmer 6s linear infinite; background-size:300% 100%;
+  }
+  @keyframes shimmer{to{background-position:300% 0}}
+  header p{font-size:.85rem; color:#a9b8e8; margin-top:4px}
+
+  /* ===== Papan skor peserta ===== */
+  .scoreboard{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0}
+  .player{
+    background:var(--glass); border:1px solid rgba(255,255,255,.14);
+    border-radius:16px; padding:10px 8px; text-align:center;
+    backdrop-filter:blur(10px); transition:.35s; position:relative; overflow:hidden;
+  }
+  .player::before{
+    content:''; position:absolute; inset:0; opacity:.12;
+    background:radial-gradient(circle at 50% 0%, currentColor, transparent 70%);
+  }
+  .player.active{transform:translateY(-6px) scale(1.04); border-color:currentColor;
+    box-shadow:0 12px 30px -8px currentColor, 0 0 0 2px currentColor inset;}
+  .player .avatar{font-size:1.9rem; display:block; filter:drop-shadow(0 0 8px currentColor)}
+  .player .name{font-weight:700; font-size:.95rem; margin-top:2px}
+  .player .score{font-size:1.5rem; font-weight:900; margin-top:2px}
+  .player .badge{font-size:.62rem; letter-spacing:1px; opacity:.75; text-transform:uppercase}
+  .p-kautsar{color:var(--kautsar)} .p-raihan{color:var(--raihan)} .p-mia{color:var(--mia)}
+
+  /* ===== Kad soalan ===== */
+  .card{
+    background:linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.16); border-radius:22px;
+    padding:20px 18px; backdrop-filter:blur(14px);
+    box-shadow:0 30px 60px -25px #000, 0 0 0 1px rgba(255,255,255,.05) inset;
+    transform-style:preserve-3d;
+  }
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px}
+  .pill{
+    background:var(--glass2); border:1px solid rgba(255,255,255,.18);
+    padding:5px 12px; border-radius:999px; font-size:.78rem; font-weight:600;
+  }
+  .turn{color:var(--accent); text-shadow:0 0 12px rgba(255,209,102,.6); animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .progress{height:8px; background:rgba(255,255,255,.1); border-radius:99px; overflow:hidden; margin-bottom:16px}
+  .progress > i{display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,#06d6a0,#4dabf7,#ffd166);
+    transition:width .45s ease; border-radius:99px; box-shadow:0 0 12px #4dabf7}
+
+  .qbox{perspective:800px; margin-bottom:14px}
+  .question{
+    font-size:clamp(1rem,2.6vw,1.28rem); font-weight:700; line-height:1.55;
+    background:rgba(0,0,0,.28); border-left:5px solid var(--accent);
+    border-radius:14px; padding:16px 16px; min-height:78px;
+    transform:rotateX(0deg); transition:.5s cubic-bezier(.2,.9,.3,1.4);
+    box-shadow:0 14px 30px -18px #000;
+  }
+  .question.flip{transform:rotateX(360deg)}
+  .qnum{font-size:.75rem; color:#8fa7e8; font-weight:600; display:block; margin-bottom:6px; letter-spacing:1px}
+
+  /* ===== Pilihan jawapan 3D ===== */
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+  @media(max-width:620px){.options{grid-template-columns:1fr}}
+  .opt{
+    position:relative; cursor:pointer; text-align:left;
+    background:linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.2); border-radius:14px;
+    padding:14px 14px 14px 52px; font-size:.98rem; font-weight:600; color:#fff;
+    transition:transform .18s, box-shadow .18s, background .25s;
+    transform-style:preserve-3d; font-family:inherit;
+    box-shadow:0 10px 0 -4px rgba(0,0,0,.35), 0 16px 26px -18px #000;
+  }
+  .opt:hover:not(:disabled){transform:translateY(-4px) rotateX(6deg);
+    background:linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.08));
+    box-shadow:0 14px 0 -4px rgba(0,0,0,.35), 0 22px 34px -18px #4dabf7;}
+  .opt:disabled{cursor:default; opacity:.95}
+  .opt .letter{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#ffd166,#f4a261); color:#1a1a2e; font-weight:900;
+    box-shadow:0 4px 10px rgba(0,0,0,.4);
+  }
+  .opt.correct{background:linear-gradient(145deg,#06d6a0,#0b8f6d); border-color:#06d6a0;
+    box-shadow:0 0 0 2px #06d6a0 inset, 0 0 28px rgba(6,214,160,.7); animation:pop .5s}
+  .opt.wrong{background:linear-gradient(145deg,#ff6b6b,#a4161a); border-color:#ff6b6b;
+    animation:shake .45s}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  /* ===== Kotak penyelesaian ===== */
+  .solution{
+    margin-top:16px; display:none; animation:slideUp .4s ease;
+    background:linear-gradient(160deg, rgba(6,214,160,.16), rgba(77,171,247,.1));
+    border:1px solid rgba(6,214,160,.45); border-radius:16px; padding:14px 16px;
+  }
+  .solution.show{display:block}
+  @keyframes slideUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
+  .solution h4{color:var(--accent2); font-size:.95rem; margin-bottom:8px; display:flex; align-items:center; gap:6px}
+  .solution .steps{font-size:.92rem; line-height:1.75; color:#e8f1ff}
+  .solution .steps b{color:#ffd166}
+  .solution .steps .line{padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.12)}
+  .solution .steps .line:last-child{border-bottom:none}
+  .ans-final{display:inline-block; margin-top:10px; background:var(--accent2); color:#04231b;
+    padding:5px 14px; border-radius:99px; font-weight:800; font-size:.9rem}
+
+  /* ===== Butang ===== */
+  .actions{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; justify-content:center}
+  .btn{
+    font-family:inherit; font-weight:800; font-size:.95rem; letter-spacing:.4px;
+    padding:13px 26px; border-radius:14px; border:none; cursor:pointer;
+    background:linear-gradient(145deg,#ffd166,#f4a261); color:#1a1a2e;
+    box-shadow:0 8px 0 -2px #b06a1f, 0 14px 26px -12px #ffd166;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-3px); box-shadow:0 11px 0 -2px #b06a1f, 0 18px 30px -12px #ffd166}
+  .btn:active:not(:disabled){transform:translateY(3px); box-shadow:0 4px 0 -2px #b06a1f}
+  .btn:disabled{opacity:.4; cursor:not-allowed}
+  .btn.ghost{background:linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
+    color:#fff; box-shadow:0 8px 0 -2px rgba(0,0,0,.4)}
+  .btn.ghost:hover:not(:disabled){box-shadow:0 11px 0 -2px rgba(0,0,0,.4)}
+  .btn.sound{padding:13px 16px}
+
+  /* ===== Pengumuman ===== */
+  .announce{
+    display:none; margin-top:14px; text-align:center; font-weight:800; font-size:1.05rem;
+    padding:12px; border-radius:14px; animation:pop .45s;
+  }
+  .announce.show{display:block}
+  .announce.ok{background:rgba(6,214,160,.2); border:1px solid #06d6a0; color:#7bffd8}
+  .announce.no{background:rgba(255,107,107,.18); border:1px solid #ff6b6b; color:#ffb3b3}
+
+  /* ===== Skrin akhir ===== */
+  .final{display:none; text-align:center; padding:26px 14px}
+  .final.show{display:block; animation:slideUp .5s}
+  .final h2{font-size:1.6rem; margin-bottom:6px; color:var(--accent)}
+  .trophy{font-size:4.2rem; animation:bounce 1.6s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-16px) scale(1.08)}}
+  .final .rank{display:grid; gap:10px; margin:18px auto; max-width:420px}
+  .rank-row{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--glass); border:1px solid rgba(255,255,255,.16);
+    padding:12px 16px; border-radius:14px; font-weight:700;
+  }
+  .rank-row.win{border-color:var(--accent); box-shadow:0 0 24px rgba(255,209,102,.35); background:rgba(255,209,102,.12)}
+  .rank-row .medal{font-size:1.3rem; margin-right:8px}
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:99}
+
+  .hidden{display:none !important}
+  footer{text-align:center; margin-top:26px; font-size:.75rem; color:#6b7db3}
+</style>
+</head>
+<body>
+
+<!-- Latar belakang 3D -->
+<div class="bg3d">
+  <div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div>
+  <div class="grid3d"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>🧠 KUİZ GENIUS MATEMATIK TAHUN 6 🧠</h1>
+    <p>Kautsar ⚔️ Raihan ⚔️ Mia — 50 soalan interaktif 3D</p>
+  </header>
+
+  <!-- Papan skor -->
+  <div class="scoreboard">
+    <div class="player p-kautsar" id="pl-kautsar">
+      <span class="avatar">🦸‍♂️</span>
+      <div class="name">Kautsar</div>
+      <div class="score" id="sc-kautsar">0</div>
+      <div class="badge">Peserta 1</div>
+    </div>
+    <div class="player p-raihan" id="pl-raihan">
+      <span class="avatar">🦸‍♀️</span>
+      <div class="name">Raihan</div>
+      <div class="score" id="sc-raihan">0</div>
+      <div class="badge">Peserta 2</div>
+    </div>
+    <div class="player p-mia" id="pl-mia">
+      <span class="avatar">🧚‍♀️</span>
+      <div class="name">Mia</div>
+      <div class="score" id="sc-mia">0</div>
+      <div class="badge">Peserta 3</div>
+    </div>
+  </div>
+
+  <!-- Kad kuiz -->
+  <div class="card" id="quizCard">
+    <div class="topbar">
+      <span class="pill" id="qCounter">Soalan 1 / 50</span>
+      <span class="pill turn" id="turnLabel">🎯 Giliran: Kautsar</span>
+      <span class="pill" id="streakLabel">🔥 Streak: 0</span>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+
+    <div class="qbox">
+      <div class="question" id="questionBox">
+        <span class="qnum" id="qNum">SOALAN 1</span>
+        <span id="qText">Memuatkan soalan...</span>
+      </div>
+    </div>
+
+    <div class="options" id="optionsBox"></div>
+
+    <div class="announce" id="announce"></div>
+
+    <div class="solution" id="solutionBox">
+      <h4>💡 Cara Mendapatkan Jawapan</h4>
+      <div class="steps" id="stepsBox"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost sound" id="soundBtn" title="Bunyi">🔊</button>
+      <button class="btn" id="nextBtn" disabled>Soalan Seterusnya ➜</button>
+    </div>
+  </div>
+
+  <!-- Skrin akhir -->
+  <div class="card final" id="finalScreen">
+    <div class="trophy">🏆</div>
+    <h2 id="winnerTitle">Juara Kuiz!</h2>
+    <p id="winnerSub" style="color:#a9b8e8;font-size:.9rem"></p>
+    <div class="rank" id="rankBox"></div>
+    <div class="actions">
+      <button class="btn" id="restartBtn">🔄 Main Semula</button>
+    </div>
+  </div>
+
+  <footer>Dibina untuk pembelajaran matematik Tahun 6 • Kautsar vs Raihan vs Mia</footer>
+</div>
+
+<canvas class="confetti" id="confettiCanvas"></canvas>
+
+<script>
+/* =========================================================
+   1. BANK SOALAN — 50 SOALAN MATEMATIK TAHUN 6
+   Setiap soalan: {q, opts:[A,B,C,D], ans:index, steps:[...]}
+   ========================================================= */
+const QUESTIONS = [
+  // ===== NOMBOR BULAT & OPERASI =====
+  {q:"Kautsar membeli 3 kotak pensel. Setiap kotak mengandungi 24 batang pensel. Berapakah jumlah pensel yang dibeli oleh Kautsar?",
+   opts:["62 batang","72 batang","82 batang","96 batang"],ans:1,
+   steps:["Bilangan kotak = 3","Pensel dalam setiap kotak = 24","Jumlah = 3 × 24","<b>3 × 24 = 72 batang pensel</b>"]},
+
+  {q:"Raihan mempunyai RM450. Dia membeli sebuah buku dengan harga RM38 dan sebuah beg dengan harga RM112. Berapakah baki wang Raihan?",
+   opts:["RM280","RM290","RM300","RM310"],ans:2,
+   steps:["Wang asal = RM450","Jumlah perbelanjaan = RM38 + RM112 = RM150","Baki = RM450 − RM150","<b>RM450 − RM150 = RM300</b>"]},
+
+  {q:"Mia menjual 1,248 kuih. Dia menjualnya secara sama banyak dalam 8 kotak. Berapakah kuih dalam setiap kotak?",
+   opts:["146","156","166","176"],ans:1,
+   steps:["Jumlah kuih = 1,248","Bilangan kotak = 8","Setiap kotak = 1,248 ÷ 8","<b>1,248 ÷ 8 = 156 kuih</b>"]},
+
+  {q:"Zafran menulis nombor 4, 8, 12, 16, ... Apakah nombor ke-10 dalam urutan ini?",
+   opts:["36","38","40","44"],ans:2,
+   steps:["Corak: tambah 4 setiap kali","Nombor ke-n = 4 × n","Nombor ke-10 = 4 × 10","<b>4 × 10 = 40</b>"]},
+
+  {q:"Hitung 2,345 + 1,678 − 987.",
+   opts:["3,036","3,046","3,136","3,236"],ans:0,
+   steps:["Langkah 1: 2,345 + 1,678 = 4,023","Langkah 2: 4,023 − 987","<b>4,023 − 987 = 3,036</b>"]},
+
+  // ===== PECAHAN =====
+  {q:"Kautsar makan 2/5 daripada sebiji kek. Raihan makan 1/5 daripadanya. Berapakah pecahan kek yang telah dimakan oleh mereka berdua?",
+   opts:["2/5","3/5","4/5","1/5"],ans:1,
+   steps:["Pecahan Kautsar = 2/5","Pecahan Raihan = 1/5","Penyebut sama, tambah pengangka: 2 + 1 = 3","<b>Jumlah = 3/5 kek</b>"]},
+
+  {q:"Mia mempunyai 3/4 meter reben. Dia menggunakan 1/2 meter untuk mengikat hadiah. Berapakah panjang reben yang tinggal?",
+   opts:["1/4 m","1/2 m","2/4 m","3/8 m"],ans:0,
+   steps:["Reben asal = 3/4 m","Digunakan = 1/2 m = 2/4 m","Baki = 3/4 − 2/4","<b>3/4 − 2/4 = 1/4 meter</b>"]},
+
+  {q:"Hitung 2/3 × 3/4.",
+   opts:["5/7","6/12","1/2","2/4"],ans:2,
+   steps:["Darab pengangka: 2 × 3 = 6","Darab penyebut: 3 × 4 = 12","Pecahan = 6/12","Permudahkan: 6/12 ÷ 6 = <b>1/2</b>"]},
+
+  {q:"Zafran membahagikan 1/2 pizza kepada 4 bahagian sama besar. Berapakah pecahan setiap bahagian?",
+   opts:["1/8","1/6","1/4","2/4"],ans:0,
+   steps:["1/2 ÷ 4","Bahagi = darab dengan songsangan: 1/2 × 1/4","= 1/8","<b>Setiap bahagian = 1/8 pizza</b>"]},
+
+  {q:"Raihan membaca 1/3 buku pada hari pertama dan 1/4 buku pada hari kedua. Berapakah pecahan buku yang belum dibaca?",
+   opts:["5/12","7/12","1/2","2/3"],ans:0,
+   steps:["Hari 1 = 1/3 = 4/12","Hari 2 = 1/4 = 3/12","Jumlah dibaca = 4/12 + 3/12 = 7/12","Belum dibaca = 12/12 − 7/12 = <b>5/12</b>"]},
+
+  // ===== PERPULUHAN =====
+  {q:"Hitung 12.5 + 8.75.",
+   opts:["20.25","21.25","21.75","22.25"],ans:1,
+   steps:["Susun titik perpuluhan sejajar:","12.50 + 8.75","= 21.25","<b>Jawapan: 21.25</b>"]},
+
+  {q:"Mia membeli 2.5 kg gula. Setiap kilogram berharga RM3.20. Berapakah jumlah bayaran?",
+   opts:["RM7.00","RM8.00","RM8.50","RM9.00"],ans:1,
+   steps:["Berat = 2.5 kg","Harga sekilogram = RM3.20","Jumlah = 2.5 × 3.20","<b>2.5 × 3.20 = RM8.00</b>"]},
+
+  {q:"Hitung 7.2 ÷ 0.9.",
+   opts:["0.8","8","80","0.08"],ans:1,
+   steps:["7.2 ÷ 0.9","Darab kedua-dua nombor dengan 10: 72 ÷ 9","<b>72 ÷ 9 = 8</b>"]},
+
+  {q:"Kautsar berlari 3.45 km pada pagi dan 2.8 km pada petang. Berapakah jumlah jarak lariannya?",
+   opts:["5.25 km","6.25 km","6.35 km","6.15 km"],ans:1,
+   steps:["Pagi = 3.45 km","Petang = 2.80 km","Jumlah = 3.45 + 2.80","<b>= 6.25 km</b>"]},
+
+  {q:"Nilai 0.375 ditukar kepada pecahan dalam sebutan terendah. Apakah jawapannya?",
+   opts:["3/8","3/4","5/8","1/3"],ans:0,
+   steps:["0.375 = 375/1000","Bahagi pengangka & penyebut dengan 125","375 ÷ 125 = 3 ; 1000 ÷ 125 = 8","<b>0.375 = 3/8</b>"]},
+
+  // ===== PERATUS =====
+  {q:"Raihan mendapat 80% dalam ujian Matematik. Jika jumlah markah penuh ialah 50, berapakah markah Raihan?",
+   opts:["35","38","40","45"],ans:2,
+   steps:["Peratus = 80%","Markah penuh = 50","Markah = 80/100 × 50","<b>= 0.8 × 50 = 40 markah</b>"]},
+
+  {q:"Dalam satu kelas, 15 daripada 25 murid ialah perempuan. Berapakah peratus murid perempuan?",
+   opts:["50%","55%","60%","65%"],ans:2,
+   steps:["Perempuan = 15","Jumlah murid = 25","Peratus = 15/25 × 100%","<b>15/25 = 0.6 → 60%</b>"]},
+
+  {q:"Harga sebuah basikal ialah RM320. Kedai memberi diskaun 15%. Berapakah harga selepas diskaun?",
+   opts:["RM262","RM272","RM282","RM292"],ans:1,
+   steps:["Harga asal = RM320","Diskaun = 15% × 320 = RM48","Harga baharu = 320 − 48","<b>= RM272</b>"]},
+
+  {q:"Mia mempunyai 40 biji guli. Dia memberi 25% kepada Zafran. Berapakah guli yang diberi?",
+   opts:["8 biji","10 biji","12 biji","15 biji"],ans:1,
+   steps:["Jumlah guli = 40","Peratus diberi = 25%","Guli diberi = 25/100 × 40","<b>= 0.25 × 40 = 10 biji</b>"]},
+
+  {q:"Harga sebuah telefon ialah RM1,200. Harga meningkat 10%. Berapakah harga baharu?",
+   opts:["RM1,220","RM1,300","RM1,320","RM1,420"],ans:2,
+   steps:["Harga asal = RM1,200","Peningkatan = 10% × 1,200 = RM120","Harga baharu = 1,200 + 120","<b>= RM1,320</b>"]},
+
+  // ===== NISBAH & KADAR =====
+  {q:"Nisbah bilangan buku Kautsar kepada Raihan ialah 3:5. Jika Raihan mempunyai 25 buku, berapakah buku Kautsar?",
+   opts:["12","15","18","20"],ans:1,
+   steps:["Nisbah Kautsar : Raihan = 3 : 5","Raihan = 25 buku, nilai 5 unit = 25","1 unit = 25 ÷ 5 = 5","Kautsar = 3 unit = 3 × 5 = <b>15 buku</b>"]},
+
+  {q:"Mia berlari 400 meter dalam masa 80 saat. Berapakah kelajuannya dalam meter per saat?",
+   opts:["4 m/s","5 m/s","6 m/s","8 m/s"],ans:1,
+   steps:["Jarak = 400 m","Masa = 80 s","Kelajuan = jarak ÷ masa","<b>400 ÷ 80 = 5 m/s</b>"]},
+
+  {q:"Zafran membeli 5 buah buku dengan harga RM17.50. Berapakah harga 8 buah buku yang sama?",
+   opts:["RM26","RM27","RM28","RM30"],ans:2,
+   steps:["Harga 5 buku = RM17.50","Harga 1 buku = 17.50 ÷ 5 = RM3.50","Harga 8 buku = 8 × 3.50","<b>= RM28.00</b>"]},
+
+  {q:"Nisbah gula kepada tepung dalam satu resipi ialah 2:3. Jika digunakan 600 g tepung, berapakah gula yang diperlukan?",
+   opts:["300 g","400 g","500 g","450 g"],ans:1,
+   steps:["Nisbah gula : tepung = 2 : 3","Tepung = 600 g, 3 unit = 600","1 unit = 600 ÷ 3 = 200","Gula = 2 unit = 2 × 200 = <b>400 g</b>"]},
+
+  {q:"Sebuah kereta bergerak 240 km dalam 3 jam. Berapakah kelajuan puratanya?",
+   opts:["60 km/j","70 km/j","80 km/j","90 km/j"],ans:2,
+   steps:["Jarak = 240 km","Masa = 3 jam","Kelajuan = 240 ÷ 3","<b>= 80 km/j</b>"]},
+
+  // ===== GEOMETRI — PERIMETER & LUAS =====
+  {q:"Sebuah segi empat tepat mempunyai panjang 12 cm dan lebar 7 cm. Berapakah perimeternya?",
+   opts:["19 cm","28 cm","38 cm","84 cm"],ans:2,
+   steps:["Perimeter = 2 × (panjang + lebar)","= 2 × (12 + 7)","= 2 × 19","<b>= 38 cm</b>"]},
+
+  {q:"Kautsar melukis segi tiga dengan tapak 10 cm dan tinggi 6 cm. Berapakah luasnya?",
+   opts:["30 cm²","60 cm²","16 cm²","36 cm²"],ans:0,
+   steps:["Luas segi tiga = 1/2 × tapak × tinggi","= 1/2 × 10 × 6","= 1/2 × 60","<b>= 30 cm²</b>"]},
+
+  {q:"Sebuah segi empat sama mempunyai perimeter 36 cm. Berapakah luasnya?",
+   opts:["36 cm²","49 cm²","64 cm²","81 cm²"],ans:3,
+   steps:["Perimeter segi empat sama = 4 × sisi","36 = 4 × sisi → sisi = 9 cm","Luas = sisi × sisi = 9 × 9","<b>= 81 cm²</b>"]},
+
+  {q:"Raihan mengukur sebuah bulatan dengan jejari 7 cm. Berapakah luasnya? (Guna π = 22/7)",
+   opts:["44 cm²","88 cm²","154 cm²","308 cm²"],ans:2,
+   steps:["Luas bulatan = π × r²","= 22/7 × 7 × 7","= 22 × 7","<b>= 154 cm²</b>"]},
+
+  {q:"Sebuah kuboid mempunyai panjang 8 cm, lebar 5 cm dan tinggi 3 cm. Berapakah isipadunya?",
+   opts:["40 cm³","80 cm³","120 cm³","160 cm³"],ans:2,
+   steps:["Isipadu kuboid = panjang × lebar × tinggi","= 8 × 5 × 3","= 40 × 3","<b>= 120 cm³</b>"]},
+
+  // ===== SUDUT =====
+  {q:"Dalam sebuah segi tiga, dua sudut ialah 45° dan 65°. Berapakah sudut yang ketiga?",
+   opts:["60°","70°","80°","90°"],ans:1,
+   steps:["Jumlah sudut segi tiga = 180°","45° + 65° = 110°","Sudut ketiga = 180° − 110°","<b>= 70°</b>"]},
+
+  {q:"Sebuah segi empat tepat mempunyai satu sudut 90°. Berapakah jumlah kesemua empat sudutnya?",
+   opts:["180°","270°","360°","450°"],ans:2,
+   steps:["Segi empat tepat mempunyai 4 sudut tegak","Setiap sudut = 90°","Jumlah = 4 × 90°","<b>= 360°</b>"]},
+
+  {q:"Mia melihat sebuah jam menunjukkan pukul 3:00. Berapakah sudut di antara jarum jam dan jarum minit?",
+   opts:["60°","75°","90°","120°"],ans:2,
+   steps:["Setiap jam pada muka jam = 30°","Dari 12 ke 3 = 3 jam","Sudut = 3 × 30°","<b>= 90°</b>"]},
+
+  // ===== MASA & WAKTU =====
+  {q:"Zafran mula membaca pada pukul 2:15 p.m. dan tamat pada pukul 3:45 p.m. Berapakah tempoh dia membaca?",
+   opts:["1 jam 15 minit","1 jam 30 minit","1 jam 45 minit","2 jam"],ans:1,
+   steps:["Masa mula = 2:15 p.m.","Masa tamat = 3:45 p.m.","Dari 2:15 ke 3:15 = 1 jam","Dari 3:15 ke 3:45 = 30 minit","<b>Jumlah = 1 jam 30 minit</b>"]},
+
+  {q:"Sebuah bas bertolak pada pukul 8:30 a.m. dan tiba 2 jam 45 minit kemudian. Pukul berapakah bas itu tiba?",
+   opts:["10:15 a.m.","11:15 a.m.","11:45 a.m.","10:45 a.m."],ans:1,
+   steps:["Masa bertolak = 8:30 a.m.","Tambah 2 jam = 10:30 a.m.","Tambah 45 minit = 11:15 a.m.","<b>Bas tiba pada 11:15 a.m.</b>"]},
+
+  {q:"Kautsar tidur selama 8 jam 30 minit. Dia tidur pada pukul 10:00 p.m. Pukul berapakah dia bangun?",
+   opts:["5:30 a.m.","6:00 a.m.","6:30 a.m.","7:00 a.m."],ans:2,
+   steps:["Masa tidur = 10:00 p.m.","Tambah 8 jam = 6:00 a.m.","Tambah 30 minit = 6:30 a.m.","<b>Kautsar bangun pada 6:30 a.m.</b>"]},
+
+  // ===== WANG =====
+  {q:"Raihan membeli 4 buah buku dengan harga RM12.50 setiap satu. Dia membayar dengan RM100. Berapakah baki wangnya?",
+   opts:["RM40","RM45","RM50","RM55"],ans:2,
+   steps:["Harga 1 buku = RM12.50","Harga 4 buku = 4 × 12.50 = RM50","Baki = RM100 − RM50","<b>= RM50</b>"]},
+
+  {q:"Mia menyimpan RM25 setiap minggu. Berapakah jumlah simpanannya selepas 12 minggu?",
+   opts:["RM250","RM275","RM300","RM325"],ans:2,
+   steps:["Simpanan seminggu = RM25","Tempoh = 12 minggu","Jumlah = 25 × 12","<b>= RM300</b>"]},
+
+  {q:"Harga 3 kg mangga ialah RM18.90. Berapakah harga 5 kg mangga yang sama?",
+   opts:["RM29.50","RM30.50","RM31.50","RM32.50"],ans:2,
+   steps:["Harga 3 kg = RM18.90","Harga 1 kg = 18.90 ÷ 3 = RM6.30","Harga 5 kg = 5 × 6.30","<b>= RM31.50</b>"]},
+
+  {q:"Zafran membeli sebuah beg dengan harga RM85. Dia mendapat diskaun RM17. Berapakah peratus diskaun?",
+   opts:["15%","18%","20%","25%"],ans:2,
+   steps:["Diskaun = RM17","Harga asal = RM85","Peratus = 17/85 × 100%","17 ÷ 85 = 0.2","<b>0.2 × 100% = 20%</b>"]},
+
+  // ===== PURATA & STATISTIK =====
+  {q:"Markah ujian 5 orang murid ialah 70, 80, 85, 90 dan 95. Berapakah purata markah mereka?",
+   opts:["80","84","85","88"],ans:1,
+   steps:["Jumlah markah = 70 + 80 + 85 + 90 + 95 = 420","Bilangan murid = 5","Purata = 420 ÷ 5","<b>= 84</b>"]},
+
+  {q:"Kautsar mendapat markah 75, 82, 88 dan 95 dalam 4 ujian. Berapakah purata markahnya?",
+   opts:["82","84","85","87"],ans:2,
+   steps:["Jumlah = 75 + 82 + 88 + 95 = 340","Bilangan ujian = 4","Purata = 340 ÷ 4","<b>= 85</b>"]},
+
+  {q:"Suhu harian selama 4 hari ialah 28°C, 30°C, 32°C dan 26°C. Berapakah purata suhu?",
+   opts:["27°C","28°C","29°C","30°C"],ans:2,
+   steps:["Jumlah suhu = 28 + 30 + 32 + 26 = 116","Bilangan hari = 4","Purata = 116 ÷ 4","<b>= 29°C</b>"]},
+
+  // ===== KEBARANGKALIAN =====
+  {q:"Mia memasukkan 3 biji bola merah, 2 biji bola biru dan 5 biji bola kuning ke dalam kotak. Jika dia mengambil satu bola secara rawak, apakah kebarangkalian mendapat bola biru?",
+   opts:["1/5","2/10","3/10","1/2"],ans:0,
+   steps:["Jumlah bola = 3 + 2 + 5 = 10","Bola biru = 2","Kebarangkalian = 2/10","Permudahkan: 2/10 ÷ 2 = <b>1/5</b>"]},
+
+  {q:"Sebuah dadu dilambung sekali. Apakah kebarangkalian mendapat nombor genap?",
+   opts:["1/6","1/3","1/2","2/3"],ans:2,
+   steps:["Nombor genap pada dadu = 2, 4, 6 (3 nombor)","Jumlah nombor pada dadu = 6","Kebarangkalian = 3/6","Permudahkan: <b>3/6 = 1/2</b>"]},
+
+  {q:"Dalam sebuah beg terdapat 4 biji guli merah dan 6 biji guli hijau. Apakah kebarangkalian memilih guli hijau?",
+   opts:["2/5","3/5","4/10","1/2"],ans:1,
+   steps:["Jumlah guli = 4 + 6 = 10","Guli hijau = 6","Kebarangkalian = 6/10","Permudahkan: 6/10 ÷ 2 = <b>3/5</b>"]},
+
+  // ===== PENGUKURAN & PENUKARAN UNIT =====
+  {q:"Tukarkan 2.5 km kepada meter.",
+   opts:["250 m","2,500 m","25,000 m","250,000 m"],ans:1,
+   steps:["1 km = 1,000 m","2.5 km = 2.5 × 1,000 m","<b>= 2,500 m</b>"]},
+
+  {q:"Sebuah bekas mengandungi 1.5 liter air. Berapakah isipadu itu dalam mililiter?",
+   opts:["150 mL","1,500 mL","15,000 mL","150,000 mL"],ans:1,
+   steps:["1 liter = 1,000 mL","1.5 liter = 1.5 × 1,000 mL","<b>= 1,500 mL</b>"]},
+
+  {q:"Raihan mempunyai 3 kg 250 g tepung. Dia menggunakan 1 kg 500 g. Berapakah baki tepung?",
+   opts:["1 kg 500 g","1 kg 750 g","2 kg 250 g","2 kg 750 g"],ans:1,
+   steps:["Tepung asal = 3 kg 250 g","Digunakan = 1 kg 500 g","Tukar ke gram: 3,250 g − 1,500 g","= 1,750 g","<b>= 1 kg 750 g</b>"]},
+
+  {q:"Sebuah bekas air berbentuk kuboid mempunyai panjang 10 cm, lebar 6 cm dan tinggi 4 cm. Berapakah isipadunya dalam mililiter?",
+   opts:["24 mL","60 mL","240 mL","2400 mL"],ans:2,
+   steps:["Isipadu = panjang × lebar × tinggi","= 10 × 6 × 4","= 240 cm³","1 cm³ = 1 mL → <b>240 mL</b>"]}
+];
+
+/* =========================================================
+   2. PESERTA & KEADAAN PERMAINAN
+   ========================================================= */
+const PLAYERS = [
+  {id:'kautsar', name:'Kautsar', score:0},
+  {id:'raihan',  name:'Raihan',  score:0},
+  {id:'mia',     name:'Mia',     score:0}
+];
+
+let currentQ = 0;
+let currentPlayerIdx = 0;
+let answered = false;
+let soundOn = true;
+let streak = 0;
+let gameOver = false;
+
+/* =========================================================
+   3. AUDIO (Web Audio API — tiada fail luaran)
+   ========================================================= */
+let audioCtx = null;
+function initAudio(){
+  if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+}
+function beep(freq, dur, type='sine', vol=0.12){
+  if(!soundOn) return;
+  try{
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function playCorrect(){
+  beep(523, .12, 'triangle'); setTimeout(()=>beep(659,.12,'triangle'),100);
+  setTimeout(()=>beep(784,.2,'triangle'),200);
+}
+function playWrong(){
+  beep(220,.18,'sawtooth',.1); setTimeout(()=>beep(180,.25,'sawtooth',.1),140);
+}
+function playClick(){ beep(600,.05,'square',.06); }
+function playWin(){
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.14), i*150));
+}
+
+/* =========================================================
+   4. UTILITI
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const shuffle = arr => arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+const LETTERS = ['A','B','C','D'];
+
+// Simpan susunan pilihan yang telah dikocok untuk setiap soalan
+const shuffledOptions = QUESTIONS.map(q=>{
+  const idxs = [0,1,2,3];
+  const order = shuffle(idxs);
+  return {
+    opts: order.map(i=>q.opts[i]),
+    ans: order.indexOf(q.ans)
+  };
+});
+
+/* =========================================================
+   5. PAPAR SOALAN
+   ========================================================= */
+function renderQuestion(){
+  if(currentQ >= QUESTIONS.length){ endGame(); return; }
+  answered = false;
+  const q = QUESTIONS[currentQ];
+  const so = shuffledOptions[currentQ];
+  const player = PLAYERS[currentPlayerIdx];
+
+  // Kemas kini label
+  $('qCounter').textContent = `Soalan ${currentQ+1} / ${QUESTIONS.length}`;
+  $('turnLabel').textContent = `🎯 Giliran: ${player.name}`;
+  $('streakLabel').textContent = `🔥 Streak: ${streak}`;
+  $('progressBar').style.width = `${(currentQ / QUESTIONS.length) * 100}%`;
+
+  // Teks soalan
+  $('qNum').textContent = `SOALAN ${currentQ+1}`;
+  $('qText').textContent = q.q;
+
+  // Animasi flip
+  const qbox = $('questionBox');
+  qbox.classList.remove('flip');
+  void qbox.offsetWidth;
+  qbox.classList.add('flip');
+
+  // Butang pilihan
+  const box = $('optionsBox');
+  box.innerHTML = '';
+  so.opts.forEach((text, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="letter">${LETTERS[i]}</span>${text}`;
+    btn.onclick = ()=> selectAnswer(i, btn);
+    box.appendChild(btn);
+  });
+
+  // Sembunyikan penyelesaian & pengumuman
+  $('solutionBox').classList.remove('show');
+  $('announce').classList.remove('show');
+  $('nextBtn').disabled = true;
+
+  // Serlahkan peserta aktif
+  updateActivePlayer();
+  playClick();
+}
+
+function updateActivePlayer(){
+  PLAYERS.forEach((p, i)=>{
+    const el = $(`pl-${p.id}`);
+    el.classList.toggle('active', i === currentPlayerIdx);
+  });
+}
+
+/* =========================================================
+   6. PILIH JAWAPAN
+   ========================================================= */
+function selectAnswer(chosenIdx, btnEl){
+  if(answered || gameOver) return;
+  answered = true;
+
+  const so = shuffledOptions[currentQ];
+  const q = QUESTIONS[currentQ];
+  const correctIdx = so.ans;
+  const player = PLAYERS[currentPlayerIdx];
+  const allBtns = [...document.querySelectorAll('.opt')];
+
+  // Nyahdayakan semua butang
+  allBtns.forEach(b => b.disabled = true);
+
+  // Tanda betul / salah
+  allBtns[correctIdx].classList.add('correct');
+
+  const announce = $('announce');
+  if(chosenIdx === correctIdx){
+    // BETUL
+    streak++;
+    let points = 10;
+    // Bonus streak
+    if(streak >= 3) points += 5;
+    if(streak >= 5) points += 5;
+    player.score += points;
+    $(`sc-${player.id}`).textContent = player.score;
+
+    btnEl.classList.add('correct');
+    announce.className = 'announce show ok';
+    announce.textContent = `✅ Betul! ${player.name} dapat ${points} mata!` +
+      (streak>=3 ? ` (Bonus streak 🔥)` : '');
+    playCorrect();
+  } else {
+    // SALAH
+    streak = 0;
+    btnEl.classList.add('wrong');
+    announce.className = 'announce show no';
+    announce.textContent = `❌ Salah. Jawapan betul ialah ${LETTERS[correctIdx]} — ${so.opts[correctIdx]}`;
+    playWrong();
+  }
+
+  $('streakLabel').textContent = `🔥 Streak: ${streak}`;
+
+  // Tunjukkan penyelesaian
+  const stepsBox = $('stepsBox');
+  stepsBox.innerHTML = q.steps.map(s => `<div class="line">${s}</div>`).join('') +
+    `<div><span class="ans-final">Jawapan: ${LETTERS[correctIdx]} — ${so.opts[correctIdx]}</span></div>`;
+  $('solutionBox').classList.add('show');
+
+  // Dayakan butang seterusnya
+  $('nextBtn').disabled = false;
+  $('nextBtn').focus();
+}
+
+/* =========================================================
+   7. SOALAN SETERUSNYA
+   ========================================================= */
+function nextQuestion(){
+  if(gameOver) return;
+  currentQ++;
+  // Tukar giliran peserta
+  currentPlayerIdx = (currentPlayerIdx + 1) % PLAYERS.length;
+  renderQuestion();
+}
+
+/* =========================================================
+   8. SKRIN AKHIR
+   ========================================================= */
+function endGame(){
+  gameOver = true;
+  $('quizCard').classList.add('hidden');
+  $('finalScreen').classList.add('show');
+  $('progressBar').style.width = '100%';
+
+  // Susun kedudukan
+  const sorted = [...PLAYERS].sort((a,b)=> b.score - a.score);
+  const medals = ['🥇','🥈','🥉'];
+  const rankBox = $('rankBox');
+  rankBox.innerHTML = '';
+  sorted.forEach((p, i)=>{
+    const row = document.createElement('div');
+    row.className = 'rank-row' + (i===0 ? ' win' : '');
+    row.innerHTML = `<span><span class="medal">${medals[i]}</span>${p.name}</span>
+                     <span style="color:var(--accent)">${p.score} mata</span>`;
+    rankBox.appendChild(row);
+  });
+
+  const winner = sorted[0];
+  const tied = sorted[0].score === sorted[1].score;
+  $('winnerTitle').textContent = tied
+    ? `🎉 Seri! ${sorted[0].name} & ${sorted[1].name} juara bersama!`
+    : `🏆 Juara: ${winner.name}!`;
+  $('winnerSub').textContent = `Skor tertinggi: ${winner.score} mata daripada ${QUESTIONS.length} soalan`;
+
+  playWin();
+  launchConfetti();
+}
+
+/* =========================================================
+   9. KONFETTI
+   ========================================================= */
+const canvas = $('confettiCanvas');
+const ctx = canvas.getContext('2d');
+let confettiParticles = [];
+let confettiActive = false;
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function launchConfetti(){
+  resizeCanvas();
+  confettiParticles = [];
+  const colors = ['#ffd166','#06d6a0','#4dabf7','#f783ac','#ff6b6b','#ffffff'];
+  for(let i=0;i<160;i++){
+    confettiParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: 8 + Math.random()*8,
+      h: 4 + Math.random()*6,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      vy: 2 + Math.random()*4,
+      vx: -2 + Math.random()*4,
+      rot: Math.random()*Math.PI,
+      vrot: -0.1 + Math.random()*0.2
+    });
+  }
+  if(!confettiActive){
+    confettiActive = true;
+    requestAnimationFrame(drawConfetti);
+  }
+}
+
+function drawConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let alive = false;
+  confettiParticles.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+    if(p.y < canvas.height + 20){
+      alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    }
+  });
+  if(alive){
+    requestAnimationFrame(drawConfetti);
+  } else {
+    confettiActive = false;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+/* =========================================================
+   10. MAIN SEMULA
+   ========================================================= */
+function restartGame(){
+  currentQ = 0;
+  currentPlayerIdx = 0;
+  answered = false;
+  streak = 0;
+  gameOver = false;
+  PLAYERS.forEach(p=>{
+    p.score = 0;
+    $(`sc-${p.id}`).textContent = '0';
+  });
+  $('finalScreen').classList.remove('show');
+  $('quizCard').classList.remove('hidden');
+  // Kocok semula pilihan untuk setiap soalan
+  for(let i=0;i<shuffledOptions.length;i++){
+    const idxs = [0,1,2,3];
+    const order = shuffle(idxs);
+    shuffledOptions[i].opts = order.map(k=>QUESTIONS[i].opts[k]);
+    shuffledOptions[i].ans = order.indexOf(QUESTIONS[i].ans);
+  }
+  renderQuestion();
+}
+
+/* =========================================================
+   11. KAWALAN BUNYI & BUTANG
+   ========================================================= */
+$('soundBtn').onclick = ()=>{
+  soundOn = !soundOn;
+  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn) playClick();
+};
+
+$('nextBtn').onclick = nextQuestion;
+$('restartBtn').onclick = restartGame;
+
+// Pintasan papan kekunci
+document.addEventListener('keydown', e=>{
+  if(gameOver) return;
+  if(!answered && ['a','b','c','d','1','2','3','4'].includes(e.key.toLowerCase())){
+    const map = {'a':0,'b':1,'c':2,'d':3,'1':0,'2':1,'3':2,'4':3};
+    const idx = map[e.key.toLowerCase()];
+    const btns = document.querySelectorAll('.opt');
+    if(btns[idx]) btns[idx].click();
+  }
+  if(answered && (e.key === 'Enter' || e.key === ' ')){
+    e.preventDefault();
+    if(!$('nextBtn').disabled) nextQuestion();
+  }
+});
+
+/* =========================================================
+   12. MULA
+   ========================================================= */
+renderQuestion();
+</script>
+</body>
+</html>
